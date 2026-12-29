@@ -1,10 +1,12 @@
-from recipe_scrapers import scrape_me
+from recipe_scrapers import scrape_html
 from recipe_scrapers._exceptions import SchemaOrgException
+from urllib.request import urlopen, Request
 
 
 def parse_recipe(url):
     try:
-        scraper = scrape_me(url)
+        html = urlopen(Request(url,headers={'User-Agent': 'Mozilla'})).read().decode("utf-8")
+        scraper = scrape_html(html,url, wild_mode=True)
         recipe = {
             "title": scraper.title(),
             "instructions": scraper.instructions(),
@@ -16,13 +18,7 @@ def parse_recipe(url):
         }
         try:
             recipe['cook_time']=scraper.cook_time()
-        except SchemaOrgException:
-            pass
-        try:
             recipe['prep_time']=scraper.prep_time()
-        except SchemaOrgException:
-            pass
-        try:
             recipe['total_time']=scraper.total_time()
         except SchemaOrgException:
             pass

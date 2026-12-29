@@ -51,22 +51,24 @@ async def parse_message(message: IncomingEmail):
         recipe = parse_recipe(recipe_url)
         if recipe:
             return recipe
-        return {"message": f"no recipe found at URL {recipe_url}"}
+    return {"message": f"no recipe found at URL {recipe_url}"}
 
 
 @app.post("/incoming-message")
 async def parse_message(message: IncomingEmail):
     message_body = message.payload.stripped_text
     message_sender = message.payload.from_email.split(" ")[0].replace("\"","")
-    recipe_url = contains_url(message_body)
-    if not recipe_url:
-        return {"message": "no url found"}
-    recipe = parse_recipe(recipe_url)
-    if not recipe:
-        return {"message": f"no recipe found at URL {recipe_url}"}
-    encoded_template, filename = generate_and_encode_template(recipe, message_sender)
-    create_pr_off_main(encoded_template, filename)
-    return {"message": f"recipe found at URL {recipe_url}, opening PR"}
+    recipe_urls = contains_url(message_body)
+    if not len(recipe_urls):
+        return {"message": "no url(s) found in message body"}
+    for recipe_url in recipe_urls:
+        recipe = parse_recipe(recipe_url)
+        if recipe:
+            encoded_template, filename = generate_and_encode_template(recipe, message_sender)
+            create_pr_off_main(encoded_template, filename)
+            return {"message": f"recipe found at URL {recipe_url}, opening PR"}
+    return {"message": f"no recipe found at URL {recipe_url}"}
+    
 
 
 if __name__ == "__main__":

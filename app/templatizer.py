@@ -12,7 +12,7 @@ RECIPE_DESCRIPTION = "{{description}}"
 INGREDIENTS = "{{ingredients}}"
 INSTRUCTIONS = "{{instructions}}"
 
-TEMPLATE_FILE='recipe-template.markdown'
+TEMPLATE_FILE='app/recipe-template.markdown'
 
 def generate_and_encode_template(recipe, sender):
     today = datetime.date.today().strftime('%Y-%m-%d')
