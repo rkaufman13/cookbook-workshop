@@ -1,13 +1,13 @@
-from fastapi.encoders import jsonable_encoder
+from config import get_settings
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from github_api_helpers import create_pr_off_main
 from pydantic import BaseModel, Field
-from config import get_settings
-from validators import contains_url
 from recipe_parsing import parse_recipe
 from templatizer import generate_and_encode_template
-from github_api_helpers import create_pr_off_main
+from validators import contains_url
 
 settings = get_settings()
 pattern = f"{settings.admin_email}"
@@ -42,11 +42,11 @@ async def root():
 
 
 @app.post("/test-message")
-async def parse_message(message: IncomingEmail):
+async def test_message(message: IncomingEmail):
     message_body = message.payload.stripped_text
     recipe_urls = contains_url(message_body)
     if not len(recipe_urls):
-            return {"message": "no url(s) found in message body"}
+        return {"message": "no url(s) found in message body"}
     for recipe_url in recipe_urls:
         recipe = parse_recipe(recipe_url)
         if recipe:
@@ -57,18 +57,19 @@ async def parse_message(message: IncomingEmail):
 @app.post("/incoming-message")
 async def parse_message(message: IncomingEmail):
     message_body = message.payload.stripped_text
-    message_sender = message.payload.from_email.split(" ")[0].replace("\"","")
+    message_sender = message.payload.from_email.split(" ")[0].replace('"', "")
     recipe_urls = contains_url(message_body)
     if not len(recipe_urls):
         return {"message": "no url(s) found in message body"}
     for recipe_url in recipe_urls:
         recipe = parse_recipe(recipe_url)
         if recipe:
-            encoded_template, filename = generate_and_encode_template(recipe, message_sender)
+            encoded_template, filename = generate_and_encode_template(
+                recipe, message_sender
+            )
             create_pr_off_main(encoded_template, filename)
             return {"message": f"recipe found at URL {recipe_url}, opening PR"}
     return {"message": f"no recipe found at URL {recipe_url}"}
-    
 
 
 if __name__ == "__main__":

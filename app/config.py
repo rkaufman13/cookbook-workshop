@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     admin_email: str
     github_api_key: str
     port: int
+    github_user: str
+    github_repo: str
     model_config = SettingsConfigDict(env_file=".env")
 
 

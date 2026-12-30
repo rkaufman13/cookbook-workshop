@@ -16,7 +16,7 @@ As of December 2026, all these products have a free tier.
 
 ## The backend
 
-1. Fork and clone this repo.
+1. Fork this repo on Github, then clone it to your local.
 2. Set up a virtual environment and install the requirements:
 
    ```bash
@@ -52,11 +52,11 @@ As of December 2026, all these products have a free tier.
 
    You should see "Hello, world."
 
-6. Make a test request to the recipe endpoint.
+6. Make a test request to the test recipe endpoint.
 
 ```bash
 curl --request POST \
-  --url http://localhost:8013/incoming-message \
+  --url http://localhost:8013/test-message \
   --header 'Content-Type: application/json' \
   --data '{
   "payload": {
@@ -71,22 +71,30 @@ curl --request POST \
 Or in Postman/Bruno:
 ![A screenshot of the payload](/docs/postman-example.png)
 
-You'll probably get a 5xx error here, because we haven't set up the appropriate env vars. Let's do that next.
+What you should get back: the recipe, parsed as a structured JSON object.
+
+You could also send a test message to the main endpoint, but you'll get a 5xx error, because we haven't set up the appropriate env vars. Let's do that next.
+
+### Github username and repo
+
+Put in your username and the name of the repo you forked (probably `cookbook-workshop` unless you renamed it).
 
 ### Proxiedmail account
 
-If you didn't set up an account prior to the workshop starting, do so now at proxiedmail.com.
+If you didn't set up an account prior to the workshop starting, do so now at proxiedmail.com. You will be asked to answer a few quiz questions, but you can just go back to proxiedmail.com/en/board if you want to skip them. You will also need to confirm your real email address.
 
 Fill in the "create proxy-email" section as such:
 
-Proxy address: your username of choice
+Proxy address: your username of choice, or it can be random
 
 Choose domain: if you have your own domain (or
 bought one), add the DNS details as instructed on the page, otherwise, choose @pxdmail.net or @proxiedmail.com
 
-Enter your real email: if you want to receive emails forwarded from your proxied address, put your real email address here, or use testingadw@proxiedmail-int.int to only receive webhooks.
+Enter your real email in the final space.
 
-Save the proxiedmail address to your .env file as `admin_email`.
+![Screenshot showing the configuration for Proxiedmail](/docs/proxiedmail.png)
+
+Save the proxiedmail address (e.g. news-5fff84@proxiedmail.com) to your .env file as `admin_email`.
 
 > #### A note about the `admin_email` env var
 >
@@ -114,25 +122,27 @@ But now let's deploy the backend!
 
 For this project we are using Vercel, which has a free tier, and we are deploying a containerized version of the project, which is a relatively new option but lets us extend the base image with a few system packages.
 
-Take a look at the Dockerfile in the root of the directory. It's super simple; it installs a number of dependencies, copies the contents of /app into the container, installs requirements, and sets two environment variables that Vercel will inject.
+First, if you've made any changes to the code, make sure to push them back up to github.
+
+Then, take a look at the Dockerfile in the root of the directory. It's super simple; it installs a number of dependencies, copies the contents of /app into the container, installs requirements, and sets two environment variables that Vercel will inject.
 
 Create a free Vercel account if you don't already have one. (Side note: in Settings->General there's an option to turn off data sharing to train AI models, if that's something you are interested in toggling off. There's a separate but otherwise identical toggle within the Project's settings, which must be toggled separately.)
 
-Create a new project. Paste in the link to your github repo, give it access if need be.
+Create a new project. Search for your repo, give Vercel access if need be. (Note: this is different than pasting in the repo link, do not ask me why.)
 
-When asked what type of project, choose Container.
+Under "Application Preset, choose Container. Don't worry about "possible configuration mismatch".
 
-When given an opportunity to add .env variables,paste in your .env file and make sure that the API key is treated as a "secret".
+When given an opportunity to add .env variables,paste in the contents of your .env file. Hit "deploy." This will take a few minutes. Do a victory lap, grab a drink, etc.
 
-Once everything's set up, a deployment will automatically start. If it succeeds without errors, Vercel will automatically generate a domain for your project. You should now be able to cURL to your public endpoint:
+If the deploy succeeds without errors, Vercel will automatically generate a domain for your project. You'll see it if you click "continue to project." You should now be able to cURL to your public endpoint:
 
-`curl yourdomain.vercel.app`
+`curl -L yourdomain.vercel.app`
 
 If you see a hello, world, you can now configure the webhooks on proxiedmail.
 
 Go back to proxiedmail. Look for "set up/manage webhook (Developer Only)" on your setup email. Add the webhook url:
 
-yourdomain.vercel.app/incoming-message
+`yourdomain.vercel.app/incoming-message`
 
 then save.
 
