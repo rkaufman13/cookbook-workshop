@@ -126,7 +126,14 @@ For this project we are using Vercel, which has a free tier, and we are deployin
 
 First, if you've made any changes to the code, make sure to push them back up to github.
 
-Then, take a look at the Dockerfile in the root of the directory. It's super simple; it installs a number of dependencies, copies the contents of /app into the container, installs requirements, and sets two environment variables that Vercel will inject.
+Then, take a look at the Dockerfile in the root of the directory. It's super simple; it installs a number of dependencies, copies the contents of /app into the container, installs requirements, and sets environment variables that Vercel will inject.
+
+Note: This is also not best security practice for secrets, BUT:
+
+1. Our PAT is scoped with very limited permissions
+2. We're not publishing the docker image anywhere (which is the common vector from which secrets are extracted)
+3. Vercel is aware of the issue and I hope it will be fixed soon
+4. This is probably the best we can do with free software! Please get in touch if you know of a better way :)
 
 Create a free Vercel account if you don't already have one. (Side note: in Settings->General there's an option to turn off data sharing to train AI models, if that's something you are interested in toggling off. There's a separate but otherwise identical toggle within the Project's settings, which must be toggled separately.)
 

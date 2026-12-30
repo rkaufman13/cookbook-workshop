@@ -5,8 +5,10 @@ WORKDIR /app
 COPY requirements.txt ./
 COPY app/ ./
 
-ENV ADMIN_EMAIL $ADMIN_EMAIL
-ENV GITHUB_API_KEY $GITHUB_API_KEY
+ENV ADMIN_EMAIL=$ADMIN_EMAIL
+ENV GITHUB_API_KEY=$GITHUB_API_KEY
+ENV GITHUB_USER=$GITHUB_USER
+ENV GITHUB_REPO=$GITHUB_REPO
 
 RUN pip install --no-cache-dir -r requirements.txt
 CMD ["python", "start.py"]
