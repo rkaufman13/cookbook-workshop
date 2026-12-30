@@ -107,10 +107,12 @@ Now we need a github Personal Access Token! This is required to make PRs on your
 A PAT can be scoped to all repos you own, or to specific ones. The more fine-grained the access, the better, so we're going to scope it to just the repo you forked.
 
 Visit https://github.com/settings/personal-access-tokens/new and ensure that you're looking at the "Fine-grained personal access token" page.
+
 Give it a name, a description (if you like), and adjust the expiration date to your liking. If you're not planning to keep this project going after today, feel free to let the token expire after 7 days. If you're hoping to keep it up, set it to 90 days or even never. Select the repo you forked and give the token access to:
 
 - Read access to metadata
 - Read and Write access to pull requests
+- read and write access to "contents"
 
 Once the token is generated, save its value to your .env file. You won't be able to see this again, so make sure it's copied before you navigate away (but you can always regenerate if you need to).
 
